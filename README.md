@@ -36,7 +36,7 @@ flowchart LR
 
 ## Run it
 
-You need **Java 21+**, **Maven** and **Docker** (Dev Services start Redis and Kafka for you).
+You need **Java 25**, **Maven** and **Docker** (Dev Services start Redis and Kafka for you).
 
 ```bash
 # terminal 1 — this repository; UI on http://localhost:8088
@@ -46,6 +46,9 @@ mvn quarkus:dev
 mvn quarkus:dev -Davatar.name=bob   -Dquarkus.http.port=8081
 mvn quarkus:dev -Davatar.name=alice -Dquarkus.http.port=8082 -Ddebug=false
 ```
+
+If another Quarkus application already uses the default debug port 5005, start the admin with
+`mvn quarkus:dev -Ddebug=false`, or choose another port with `-Ddebug=5006`.
 
 Open http://localhost:8088: each avatar walks on the prairie, and two of them start chatting when they come close. Drag one next to another to make them meet, or start a chat by hand with `curl localhost:8088/initChat/bob/alice`.
 
@@ -65,6 +68,20 @@ Press *Interact* and speak: the recording is transcribed and sent to every avata
 ```bash
 export QROQ_TOKEN=gsk_…     # yes, with a q: the config key is qroq.token
 ```
+
+To use OpenRouter instead, set `OPENROUTER_API_KEY` in the terminal that starts the admin,
+then run:
+
+```bash
+export QROQ_TOKEN="$OPENROUTER_API_KEY"
+export QUARKUS_REST_CLIENT_TRANSCRIPTION_URL="https://openrouter.ai/api/v1/audio/transcriptions"
+export HIPOLA_TRANSCRIPTION_MODEL="openai/whisper-1"
+mvn quarkus:dev
+```
+
+`QROQ_TOKEN` is still the token name expected by the transcription client, even when using
+OpenRouter. Set the OpenRouter URL together with the OpenRouter key, and restart the admin
+after changing these variables. Never commit API keys.
 
 For OpenAI instead, set `quarkus.rest-client.transcription.url=https://api.openai.com/v1/audio/transcriptions` and `hipola.transcription.model=whisper-1`. Recordings are saved in `./uploads/` (git-ignored).
 
